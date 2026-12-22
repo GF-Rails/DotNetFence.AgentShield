@@ -1,5 +1,5 @@
-// DataFenceComponents Copyright (c) 2026 All rights reserved.
-using DataFence.AgentShield;
+// DotNetFenceComponents Copyright (c) 2026 All rights reserved.
+using DotNetFence.AgentShield;
 
 namespace Demo.Tests
 {
@@ -18,13 +18,13 @@ namespace Demo.Tests
             var myCode = new QuietRefundCode();
 
             Console.WriteLine("1. (approved) Pass your signed-in user directly");
-            // API: AgentShield, Rules, DataFenceUser, Allow, ClaimsPrincipalExtensions.Run, ToolBuilder.If, Rules.NeedsApproval, DataFenceUser.Create, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
-            // DataFenceUser creates a principal from a trusted user id; it does not authenticate.
+            // API: AgentShield, Rules, DotNetFenceUser, Allow, ClaimsPrincipalExtensions.Run, ToolBuilder.If, Rules.NeedsApproval, DotNetFenceUser.Create, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
+            // DotNetFenceUser creates a principal from a trusted user id; it does not authenticate.
             // The refund runs. A web app can pass the authenticated HttpContext.User directly.
 
             var shield1 = new AgentShield();
             shield1.Allow<Refund>(myCode.IssueRefund).If("Amount > 100", Rules.NeedsApproval, "TooBig");
-            var user1 = DataFenceUser.Create("ann");
+            var user1 = DotNetFenceUser.Create("ann");
             var small1 = "{\"orderId\":\"ORD-48213\",\"amount\":10}";
 
             var result1 = shield1.Run(user1, "IssueRefund", small1);
@@ -37,14 +37,14 @@ namespace Demo.Tests
             Console.WriteLine("   SafeMessage: " + result1.SafeMessage);
             Console.WriteLine();
 
-            Console.WriteLine("2. (approved) A signed-in user created with DataFenceUser");
-            // API: AgentShield, Rules, DataFenceUser, Allow, ClaimsPrincipalExtensions.Run, ToolBuilder.If, Rules.NeedsApproval, DataFenceUser.Create, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
+            Console.WriteLine("2. (approved) A signed-in user created with DotNetFenceUser");
+            // API: AgentShield, Rules, DotNetFenceUser, Allow, ClaimsPrincipalExtensions.Run, ToolBuilder.If, Rules.NeedsApproval, DotNetFenceUser.Create, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
             // Creates a principal from an application-owned user id when you do not already have one.
-            // DataFenceUser does not authenticate the user. The refund of 10 runs.
+            // DotNetFenceUser does not authenticate the user. The refund of 10 runs.
 
             var shield2 = new AgentShield();
             shield2.Allow<Refund>(myCode.IssueRefund).If("Amount > 100", Rules.NeedsApproval, "TooBig");
-            var user2 = DataFenceUser.Create("bob");
+            var user2 = DotNetFenceUser.Create("bob");
             var small2 = "{\"orderId\":\"ORD-48213\",\"amount\":10}";
 
             var result2 = shield2.Run(user2, "IssueRefund", small2);
@@ -78,14 +78,14 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (approved) A user with a tenant and roles");
-            // API: AgentShield, Rules, Caller, DataFenceUser, Allow, ClaimsPrincipalExtensions.Run, ToolBuilder.If, Rules.NeedsApproval, Caller.FromPrincipal, DataFenceUser.Create, Caller.CallerId, Caller.TenantId, Caller.Groups, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
+            // API: AgentShield, Rules, Caller, DotNetFenceUser, Allow, ClaimsPrincipalExtensions.Run, ToolBuilder.If, Rules.NeedsApproval, Caller.FromPrincipal, DotNetFenceUser.Create, Caller.CallerId, Caller.TenantId, Caller.Groups, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
             // FromPrincipal is optional; use it to inspect the tenant, caller id and groups.
             // The user id comes from the name identifier or name; groups come from role claims.
 
             var shield4 = new AgentShield();
             shield4.Allow<Refund>(myCode.IssueRefund).If("Amount > 100", Rules.NeedsApproval, "TooBig");
             var roles4 = new string[] { "Managers" };
-            var user4 = DataFenceUser.Create("bob", "acme", roles4);
+            var user4 = DotNetFenceUser.Create("bob", "acme", roles4);
             var caller4 = Caller.FromPrincipal(user4);
             var small4 = "{\"orderId\":\"ORD-48213\",\"amount\":10}";
 
@@ -100,7 +100,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (approved) The audit log stores the caller as a hash");
-            // API: AuditLog, AgentShieldOptions, AgentShield, Rules, DataFenceUser, Allow, ClaimsPrincipalExtensions.Run, AuditLogMode.Create, AgentShieldOptions.AuditLog, ToolBuilder.If, Rules.NeedsApproval, DataFenceUser.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
+            // API: AuditLog, AgentShieldOptions, AgentShield, Rules, DotNetFenceUser, Allow, ClaimsPrincipalExtensions.Run, AuditLogMode.Create, AgentShieldOptions.AuditLog, ToolBuilder.If, Rules.NeedsApproval, DotNetFenceUser.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
             // Runs a refund for bob, then reads the log.
             // Approved: the entries name the caller as a hash, not as bob.
 
@@ -109,7 +109,7 @@ namespace Demo.Tests
             options5.AuditLog = log5;
             var shield5 = new AgentShield(options5);
             shield5.Allow<Refund>(myCode.IssueRefund).If("Amount > 100", Rules.NeedsApproval, "TooBig");
-            var user5 = DataFenceUser.Create("bob");
+            var user5 = DotNetFenceUser.Create("bob");
             var small5 = "{\"orderId\":\"ORD-48213\",\"amount\":10}";
 
             var result5 = shield5.Run(user5, "IssueRefund", small5);
@@ -124,7 +124,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (approved) The audit log stores the caller id as it is");
-            // API: AuditLog, AgentShieldOptions, AgentShield, Rules, DataFenceUser, Allow, ClaimsPrincipalExtensions.Run, AuditLogMode.Create, AgentShieldOptions.AuditCallerIdMode, AuditCallerIdMode.Raw, AgentShieldOptions.AuditLog, ToolBuilder.If, Rules.NeedsApproval, DataFenceUser.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
+            // API: AuditLog, AgentShieldOptions, AgentShield, Rules, DotNetFenceUser, Allow, ClaimsPrincipalExtensions.Run, AuditLogMode.Create, AgentShieldOptions.AuditCallerIdMode, AuditCallerIdMode.Raw, AgentShieldOptions.AuditLog, ToolBuilder.If, Rules.NeedsApproval, DotNetFenceUser.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
             // Sets AuditCallerIdMode to Raw, runs a refund for bob, then reads the log.
             // Approved: the entries name bob.
 
@@ -134,7 +134,7 @@ namespace Demo.Tests
             options6.AuditLog = log6;
             var shield6 = new AgentShield(options6);
             shield6.Allow<Refund>(myCode.IssueRefund).If("Amount > 100", Rules.NeedsApproval, "TooBig");
-            var user6 = DataFenceUser.Create("bob");
+            var user6 = DotNetFenceUser.Create("bob");
             var small6 = "{\"orderId\":\"ORD-48213\",\"amount\":10}";
 
             var result6 = shield6.Run(user6, "IssueRefund", small6);
@@ -149,7 +149,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (approved) A manager approves a waiting refund");
-            // API: AgentShieldOptions, AgentShield, Rules, DataFenceUser, Allow, ClaimsPrincipalExtensions.Run, ClaimsPrincipalExtensions.Approve, AgentShieldOptions.ApproverGroup, ToolBuilder.If, Rules.NeedsApproval, DataFenceUser.Create, AgentShieldResult.ApprovalId, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
+            // API: AgentShieldOptions, AgentShield, Rules, DotNetFenceUser, Allow, ClaimsPrincipalExtensions.Run, ClaimsPrincipalExtensions.Approve, AgentShieldOptions.ApproverGroup, ToolBuilder.If, Rules.NeedsApproval, DotNetFenceUser.Create, AgentShieldResult.ApprovalId, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
             // The requester is alice. The approver is maria, who is in the Managers group.
             // Pass each signed-in user directly; maria is a manager, so the refund runs.
 
@@ -157,8 +157,8 @@ namespace Demo.Tests
             options7.ApproverGroup = "Managers";
             var shield7 = new AgentShield(options7);
             shield7.Allow<Refund>(myCode.IssueRefund).If("Amount > 100", Rules.NeedsApproval, "TooBig");
-            var requester7 = DataFenceUser.Create("alice");
-            var manager7 = DataFenceUser.Create("maria", roles: new[] { "Managers" });
+            var requester7 = DotNetFenceUser.Create("alice");
+            var manager7 = DotNetFenceUser.Create("maria", roles: new[] { "Managers" });
             var large7 = "{\"orderId\":\"ORD-48214\",\"amount\":5000}";
 
             var waiting7 = shield7.Run(requester7, "IssueRefund", large7);
@@ -172,13 +172,13 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("8. (blocked) A signed-in user asks for a refund of 5000 and it waits");
-            // API: AgentShield, Rules, DataFenceUser, Allow, ClaimsPrincipalExtensions.Run, ToolBuilder.If, Rules.NeedsApproval, DataFenceUser.Create, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
+            // API: AgentShield, Rules, DotNetFenceUser, Allow, ClaimsPrincipalExtensions.Run, ToolBuilder.If, Rules.NeedsApproval, DotNetFenceUser.Create, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
             // A valid caller is not enough. The rule still decides.
             // Blocked: the refund is over 100, so it waits for a person to approve.
 
             var shield8 = new AgentShield();
             shield8.Allow<Refund>(myCode.IssueRefund).If("Amount > 100", Rules.NeedsApproval, "TooBig");
-            var user8 = DataFenceUser.Create("bob");
+            var user8 = DotNetFenceUser.Create("bob");
             var large8 = "{\"orderId\":\"ORD-48214\",\"amount\":5000}";
 
             var result8 = shield8.Run(user8, "IssueRefund", large8);
@@ -191,7 +191,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (blocked) Your authorization refuses the user mallory");
-            // API: AgentShieldOptions, AgentShield, Rules, DataFenceUser, Caller, PolicyResult, Allow, ClaimsPrincipalExtensions.Run, AgentShieldOptions.UserAuthorization, ToolBuilder.If, Rules.NeedsApproval, DataFenceUser.Create, Caller.CallerId, Caller.Groups, PolicyResult.Deny, PolicyResult.Allow, IAuthorizationHooks.AuthorizeToolAsync, IAuthorizationHooks.AuthorizeOriginalCallerAsync, IAuthorizationHooks.AuthorizeApproverAsync, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
+            // API: AgentShieldOptions, AgentShield, Rules, DotNetFenceUser, Caller, PolicyResult, Allow, ClaimsPrincipalExtensions.Run, AgentShieldOptions.UserAuthorization, ToolBuilder.If, Rules.NeedsApproval, DotNetFenceUser.Create, Caller.CallerId, Caller.Groups, PolicyResult.Deny, PolicyResult.Allow, IAuthorizationHooks.AuthorizeToolAsync, IAuthorizationHooks.AuthorizeOriginalCallerAsync, IAuthorizationHooks.AuthorizeApproverAsync, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
             // Mallory is signed in, so the caller is valid and your authorization decides.
             // Blocked: the authorization answers ASA001 for mallory.
 
@@ -199,7 +199,7 @@ namespace Demo.Tests
             options9.UserAuthorization = new EveryoneExceptMallory();
             var shield9 = new AgentShield(options9);
             shield9.Allow<Refund>(myCode.IssueRefund).If("Amount > 100", Rules.NeedsApproval, "TooBig");
-            var user9 = DataFenceUser.Create("mallory");
+            var user9 = DotNetFenceUser.Create("mallory");
             var small9 = "{\"orderId\":\"ORD-48213\",\"amount\":10}";
 
             var result9 = shield9.Run(user9, "IssueRefund", small9);
@@ -212,13 +212,13 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("10. (blocked) A user who is not signed in");
-            // API: AgentShield, Rules, DataFenceUser, Allow, ClaimsPrincipalExtensions.Run, ToolBuilder.If, Rules.NeedsApproval, DataFenceUser.Create, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
+            // API: AgentShield, Rules, DotNetFenceUser, Allow, ClaimsPrincipalExtensions.Run, ToolBuilder.If, Rules.NeedsApproval, DotNetFenceUser.Create, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
             // An anonymous user gives a caller that is not valid.
             // Blocked: a caller without an id is not valid (AST005).
 
             var shield10 = new AgentShield();
             shield10.Allow<Refund>(myCode.IssueRefund).If("Amount > 100", Rules.NeedsApproval, "TooBig");
-            var user10 = DataFenceUser.Create();
+            var user10 = DotNetFenceUser.Create();
             var small10 = "{\"orderId\":\"ORD-48213\",\"amount\":10}";
 
             var result10 = shield10.Run(user10, "IssueRefund", small10);
@@ -232,7 +232,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("11. (blocked) A user who is not a manager tries to approve");
-            // API: AgentShieldOptions, AgentShield, Rules, DataFenceUser, Allow, ClaimsPrincipalExtensions.Run, ClaimsPrincipalExtensions.Approve, AgentShieldOptions.ApproverGroup, ToolBuilder.If, Rules.NeedsApproval, DataFenceUser.Create, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
+            // API: AgentShieldOptions, AgentShield, Rules, DotNetFenceUser, Allow, ClaimsPrincipalExtensions.Run, ClaimsPrincipalExtensions.Approve, AgentShieldOptions.ApproverGroup, ToolBuilder.If, Rules.NeedsApproval, DotNetFenceUser.Create, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
             // Bob is signed in but is not in the Managers group.
             // Blocked: only people in the Managers group may approve (ASA003).
 
@@ -240,8 +240,8 @@ namespace Demo.Tests
             options11.ApproverGroup = "Managers";
             var shield11 = new AgentShield(options11);
             shield11.Allow<Refund>(myCode.IssueRefund).If("Amount > 100", Rules.NeedsApproval, "TooBig");
-            var requester11 = DataFenceUser.Create("alice");
-            var notManager11 = DataFenceUser.Create("bob");
+            var requester11 = DotNetFenceUser.Create("alice");
+            var notManager11 = DotNetFenceUser.Create("bob");
             var large11 = "{\"orderId\":\"ORD-48214\",\"amount\":5000}";
 
             var waiting11 = shield11.Run(requester11, "IssueRefund", large11);
@@ -255,7 +255,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (blocked) A refused request is written to the audit log with the caller");
-            // API: AuditLog, AgentShieldOptions, AgentShield, Rules, DataFenceUser, Caller, PolicyResult, Allow, ClaimsPrincipalExtensions.Run, AuditLogMode.Create, AgentShieldOptions.UserAuthorization, AgentShieldOptions.AuditCallerIdMode, AuditCallerIdMode.Raw, AgentShieldOptions.AuditLog, ToolBuilder.If, Rules.NeedsApproval, DataFenceUser.Create, Caller.CallerId, Caller.Groups, PolicyResult.Deny, PolicyResult.Allow, IAuthorizationHooks.AuthorizeToolAsync, IAuthorizationHooks.AuthorizeOriginalCallerAsync, IAuthorizationHooks.AuthorizeApproverAsync, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
+            // API: AuditLog, AgentShieldOptions, AgentShield, Rules, DotNetFenceUser, Caller, PolicyResult, Allow, ClaimsPrincipalExtensions.Run, AuditLogMode.Create, AgentShieldOptions.UserAuthorization, AgentShieldOptions.AuditCallerIdMode, AuditCallerIdMode.Raw, AgentShieldOptions.AuditLog, ToolBuilder.If, Rules.NeedsApproval, DotNetFenceUser.Create, Caller.CallerId, Caller.Groups, PolicyResult.Deny, PolicyResult.Allow, IAuthorizationHooks.AuthorizeToolAsync, IAuthorizationHooks.AuthorizeOriginalCallerAsync, IAuthorizationHooks.AuthorizeApproverAsync, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, AgentShieldResult.Status, AgentShieldResult.ActionId, AgentShieldResult.ApprovalId, AgentShieldResult.ReplayableOutput, AgentShieldResult.ErrorCode, AgentShieldResult.SafeMessage
             // Runs a refund for mallory, then reads the log.
             // Blocked: your authorization refuses mallory, and the entries name the caller.
 
@@ -266,7 +266,7 @@ namespace Demo.Tests
             options12.AuditLog = log12;
             var shield12 = new AgentShield(options12);
             shield12.Allow<Refund>(myCode.IssueRefund).If("Amount > 100", Rules.NeedsApproval, "TooBig");
-            var user12 = DataFenceUser.Create("mallory");
+            var user12 = DotNetFenceUser.Create("mallory");
             var small12 = "{\"orderId\":\"ORD-48213\",\"amount\":10}";
 
             var result12 = shield12.Run(user12, "IssueRefund", small12);

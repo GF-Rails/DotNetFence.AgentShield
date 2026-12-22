@@ -1,6 +1,6 @@
-// DataFenceComponents Copyright (c) 2026 All rights reserved.
+// DotNetFenceComponents Copyright (c) 2026 All rights reserved.
 using System.Security.Cryptography;
-using DataFence.AgentShield;
+using DotNetFence.AgentShield;
 
 namespace Demo.Tests
 {

@@ -1,6 +1,6 @@
-﻿// DataFenceComponents Copyright (c) 2026 All rights reserved.
-using DataFence.AgentShield;
-using DataFence.AgentShield.DependencyInjection;
+﻿// DotNetFenceComponents Copyright (c) 2026 All rights reserved.
+using DotNetFence.AgentShield;
+using DotNetFence.AgentShield.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 

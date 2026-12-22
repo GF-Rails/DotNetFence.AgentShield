@@ -1,22 +1,26 @@
-# AgentShield
+# DotNetFence AgentShield
 
 AgentShield authorizes AI-requested application functions before your code runs them. It is deterministic: typed argument validation and your own authorization rules, never an LLM judgment.
 
-It complements DataFence.Guardrails and is independent of it.
+It complements DotNetFence.Guardrails and is independent of it.
 
-Demo, protected DLLs and docs: https://github.com/GF-Rails/DataFenceAgentShieldDemo (this repository does not contain the source code).
+Product: https://dotnetfence.com/agentshield.aspx
+
+Demo, protected DLLs and docs: https://github.com/GF-Rails/DotNetFence.AgentShield (this repository does not contain the source code).
+
+Install the package with `dotnet add package DotNetFence.AgentShield`.
 
 ## Users and the tamper-evident audit log
 
 AgentShield does not store or register users. Your application signs the user in. Pass its ClaimsPrincipal directly (for example `HttpContext.User` in ASP.NET Core):
 
 ```csharp
-using DataFence.AgentShield;
+using DotNetFence.AgentShield;
 
 var result = shield.Run(HttpContext.User, "IssueRefund", json);
 ```
 
-AgentShield takes the user id from the name identifier claim (or the name), the tenant from the `TenantId` claim, and the groups from the role claims. An anonymous principal gives an invalid caller, and the request is refused. `Caller.FromPrincipal`, `Caller.Create` and `Caller.CreateForTenant` still work as before. Direct principal calls are extension methods in the `DataFence.AgentShield` namespace.
+AgentShield takes the user id from the name identifier claim (or the name), the tenant from the `TenantId` claim, and the groups from the role claims. An anonymous principal gives an invalid caller, and the request is refused. `Caller.FromPrincipal`, `Caller.Create` and `Caller.CreateForTenant` still work as before. Direct principal calls are extension methods in the `DotNetFence.AgentShield` namespace.
 
 Audit events carry the caller id as a lowercase hexadecimal hash by default, never the id itself. Set `AuditCallerIdKey` on `AgentShieldOptions` to use a keyed hash (HMAC-SHA256) that cannot be matched without the key, or set `AuditCallerIdMode` to `Raw` to write the id as it is. Every event carries the component name `AgentShield` and a correlation id, which is the action id, so all events of one action can be found together. The stored request keeps the real caller id.
 
@@ -54,13 +58,9 @@ var result = shield.Run(user, toolNameFromAI, valuesFromAI);   // web servers: a
 You also get checks on the values the AI sends, human approval, protection against running the same request twice, and optional audit events for recorded lifecycle decisions.
 
 ## Status
-Current source release: 1.1.7.
+Current source version: 1.1.8.
 
-The core library targets .NET 8 and .NET 10. Dependency-injection helpers are included in `DataFence.AgentShield.dll`; the SQL Server adapter remains separate.
-
-### Upgrading from a release with a separate DI DLL
-
-Rebuild your application against the updated release. If you manually referenced `DataFence.AgentShield.DependencyInjection.dll`, remove that reference, including when you also use the NuGet package. The helpers remain in the `DataFence.AgentShield.DependencyInjection` namespace.
+The core library targets .NET 8 and .NET 10. Dependency-injection helpers are included in `DotNetFence.AgentShield.dll`; the SQL Server adapter remains separate.
 
 If you reference DLLs directly from the ZIP and use the DI or hosted-recovery helpers, ensure `Microsoft.Extensions.DependencyInjection.Abstractions` and `Microsoft.Extensions.Hosting.Abstractions` are available in your application. If they are not already provided by your host, add those NuGet packages using versions compatible with your other dependencies (at least 8.0.2 and 8.0.1, respectively). NuGet users receive these as dependencies of the AgentShield package. These abstractions do not provide a DI container; use your host's container or add `Microsoft.Extensions.DependencyInjection`.
 
@@ -231,4 +231,4 @@ Good to know:
 ## Error codes
 (ASA010 is a rule answer; ASA011 and ASA012 mean a setup mistake, see shield.Check())
 
-Release version: 1.1.8
+Release version: 1.2.0

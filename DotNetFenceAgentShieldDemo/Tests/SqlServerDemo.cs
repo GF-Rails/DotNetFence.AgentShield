@@ -1,6 +1,6 @@
-﻿// DataFenceComponents Copyright (c) 2026 All rights reserved.
-using DataFence.AgentShield;
-using DataFence.AgentShield.SqlServer;
+﻿// DotNetFenceComponents Copyright (c) 2026 All rights reserved.
+using DotNetFence.AgentShield;
+using DotNetFence.AgentShield.SqlServer;
 
 namespace Demo.Tests
 {

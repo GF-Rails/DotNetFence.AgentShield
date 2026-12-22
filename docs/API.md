@@ -1,6 +1,6 @@
-# AgentShield API
+# DotNetFence AgentShield API
 
-The core namespace is `DataFence.AgentShield`. Current source version: 1.1.7. The core library targets .NET 8 and .NET 10. Dependency-injection helpers are included in the core assembly; `DataFence.AgentShield.SqlServer` is a separate adapter assembly. This reference describes the current source. Individual model factories validate their inputs as described below; `AgentShieldOptions` is mutable and is copied by the facade at construction.
+The core namespace is `DotNetFence.AgentShield`. Current source version: 1.1.8. The core library targets .NET 8 and .NET 10. Dependency-injection helpers are included in the core assembly; `DotNetFence.AgentShield.SqlServer` is a separate adapter assembly. This reference describes the current source. Individual model factories validate their inputs as described below; `AgentShieldOptions` is mutable and is copied by the facade at construction.
 
 ## Complete public method reference
 
@@ -41,7 +41,7 @@ The core namespace is `DataFence.AgentShield`. Current source version: 1.1.7. Th
 
 ### ClaimsPrincipal extensions
 
-`ClaimsPrincipalExtensions` is a public static class in `DataFence.AgentShield`. Import that namespace to call these methods on an `AgentShield` or `AgentShieldEngine` instance. Each method converts the principal with `Caller.FromPrincipal` and delegates to the corresponding method; a null or anonymous principal becomes an invalid caller. The application must authenticate the user and supply trusted claims. Cancellation and other behavior are the same as for the corresponding methods above and in the advanced engine reference.
+`ClaimsPrincipalExtensions` is a public static class in `DotNetFence.AgentShield`. Import that namespace to call these methods on an `AgentShield` or `AgentShieldEngine` instance. Each method converts the principal with `Caller.FromPrincipal` and delegates to the corresponding method; a null or anonymous principal becomes an invalid caller. The application must authenticate the user and supply trusted claims. Cancellation and other behavior are the same as for the corresponding methods above and in the advanced engine reference.
 
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|
@@ -148,7 +148,7 @@ The core namespace is `DataFence.AgentShield`. Current source version: 1.1.7. Th
 
 ### Dependency-injection overloads
 
-The `AddAgentShieldTool`, `AddAgentShield` and `AddAgentShieldRecovery` methods below are declared by `AgentShieldServiceCollectionExtensions` in the `DataFence.AgentShield.DependencyInjection` namespace. They are extension methods on `IServiceCollection`.
+The `AddAgentShieldTool`, `AddAgentShield` and `AddAgentShieldRecovery` methods below are declared by `AgentShieldServiceCollectionExtensions` in the `DotNetFence.AgentShield.DependencyInjection` namespace. They are extension methods on `IServiceCollection`.
 
 #### `AgentShieldServiceCollectionExtensions`
 
@@ -201,7 +201,7 @@ The `AddAgentShieldTool`, `AddAgentShield` and `AddAgentShieldRecovery` methods 
 | `Write` | `AuditEvent auditEvent` | `void` | Delegate exceptions propagate | Writes synchronously through the supplied delegate. |
 | `WriteAsync` | `AuditEvent auditEvent`, `CancellationToken cancellationToken = default` | `ValueTask` | Delegate exceptions propagate | Writes through the async delegate, or the sync delegate if none was supplied. |
 
-#### `DataFenceUser`
+#### `DotNetFenceUser`
 
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
@@ -398,13 +398,13 @@ AgentShield copies its options when you create it, and validates them at that po
 | Class | Description |
 |---|---|
 | `Rules` | Static class providing `Pass`, `NeedsApproval` and `Deny` rule outcomes; it has no constructor. |
-| `DataFenceUser` | Static helper that creates a principal from application-supplied identity information; it has no constructor. |
-| `DataFenceClaims` | Static class containing shared claim names; it has no constructor. |
+| `DotNetFenceUser` | Static helper that creates a principal from application-supplied identity information; it has no constructor. |
+| `DotNetFenceClaims` | Static class containing shared claim names; it has no constructor. |
 
 | Member | Type | Description |
 |---|---|---|
 | `Rules.Pass` | `RuleOutcome` | A rule answer that has no objection to the request. |
-| `DataFenceClaims.TenantId` | `string` | The claim name used for the caller's tenant. |
+| `DotNetFenceClaims.TenantId` | `string` | The claim name used for the caller's tenant. |
 
 ## Value types
 | Type | Create | On bad input | Description |
@@ -505,7 +505,7 @@ Every method takes a CancellationToken. Tenant-scoped operations take a tenant i
 | ExecutionLeaseMargin | 1 minute added to the tool timeout |
 | RecommendedRetention | 30 days |
 
-DataFenceComponents Copyright (c) 2026 All rights reserved.
+DotNetFenceComponents Copyright (c) 2026 All rights reserved.
 
 ## AgentShieldEngine (advanced)
 > Most applications should use the AgentShield facade described at the end of this document (Tool, Rule, RunAsync). AgentShieldEngine below is the advanced, typed layer that the facade is built on. Use it when you need your own tool classes (ITool) or full control of the registry.
@@ -579,9 +579,9 @@ var shield = new AgentShield(options);
 |---|---|---|---|---|
 | `FromPrincipal` (static) | `ClaimsPrincipal user` | `Caller` | none | Builds a caller from a signed-in user. The user id comes from the name identifier claim (or the name), the tenant from the `TenantId` claim (or the default tenant), and the groups from the role claims. An anonymous or null principal gives an invalid caller. |
 
-### DataFenceUser.Create
+### DotNetFenceUser.Create
 
-`DataFenceUser.Create(string? userId = null, string? tenantId = null, IEnumerable<string>? roles = null)` returns a `ClaimsPrincipal`. A null, empty or whitespace user id produces an anonymous principal. Otherwise it creates a signed-in principal with name and name-identifier claims, an optional tenant claim and optional role claims. `DataFenceClaims.TenantId` is the tenant claim name. This helper does not authenticate a user or store user records; the application is responsible for trusted identity.
+`DotNetFenceUser.Create(string? userId = null, string? tenantId = null, IEnumerable<string>? roles = null)` returns a `ClaimsPrincipal`. A null, empty or whitespace user id produces an anonymous principal. Otherwise it creates a signed-in principal with name and name-identifier claims, an optional tenant claim and optional role claims. `DotNetFenceClaims.TenantId` is the tenant claim name. This helper does not authenticate a user or store user records; the application is responsible for trusted identity.
 
 ### AuditLog
 
@@ -618,7 +618,7 @@ Read errors include `InvalidOperationException` for malformed or undecryptable e
 |---|---|---|---|
 | `AuditEntry.Number` | `long` | none | The sequence number of the entry, starting at 1. |
 | `AuditEntry.TimeUtc` | `DateTimeOffset` | none | When the event happened. |
-| `AuditEntry.Component` | `string` | none | The DataFence component that wrote the event. |
+| `AuditEntry.Component` | `string` | none | The component that wrote the event. |
 | `AuditEntry.Type` | `string` | none | What happened. |
 | `AuditEntry.CallerId` | `string` | none | The signed-in user as written to the log, or `anonymous`. |
 | `AuditEntry.CorrelationId` | `string` | none | The same value for every event from one call. |
@@ -634,7 +634,7 @@ Read errors include `InvalidOperationException` for malformed or undecryptable e
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `Component` | `string` | empty | The DataFence component that wrote the event. |
+| `Component` | `string` | empty | The component that wrote the event. |
 | `CorrelationId` | `string` | empty | AgentShield writes the action id, so all events of one action share it. |
 | `Duration` | `TimeSpan` | none | Not set by AgentShield. |
 
