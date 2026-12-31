@@ -120,10 +120,12 @@ The core namespace is `DotNetFence.AgentShield`. Current source version: 1.1.8. 
 
 #### `SqlServerActionLifecycleStore`
 
+The SQL Server provider implements every `IActionLifecycleStore` method listed below. For setup, SQL-specific behavior and a description of each operation, see [SQL Server store](#sqlserverstore).
+
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
-| `SqlServerActionLifecycleStore` | `string connectionString`, `SqlServerStoreOptions? options = null` | `SqlServerActionLifecycleStore` | `ArgumentException` for invalid connection string/options; SQL exceptions arise on operations | Creates the durable SQL Server provider. |
-| `EnsureSchemaAsync` | `CancellationToken cancellationToken` | `Task` | SQL, connection, timeout and cancellation exceptions may propagate | Creates or verifies the schema. |
+| `SqlServerActionLifecycleStore` | `string connectionString`, `SqlServerStoreOptions? options = null` | `SqlServerActionLifecycleStore` | `ArgumentException` for a blank connection string or an invalid table name | Configures a durable SQL Server store. The constructor does not connect to SQL Server or create a database or table. |
+| `EnsureSchemaAsync` | `CancellationToken cancellationToken` | `Task` | SQL, connection, timeout and cancellation exceptions may propagate | Opens a connection and creates the configured table and its indexes if the table does not exist. An existing table is left unchanged, not verified or migrated. |
 
 #### `IActionLifecycleStore`
 
@@ -541,12 +543,63 @@ InMemoryActionLifecycleStore(TimeProvider clock = null) implements IActionLifecy
 
 ## SqlServerStore
 
-SqlServerActionLifecycleStore(connectionString, options) is a durable store. EnsureSchemaAsync creates the table. Expiry and leases use the SQL Server clock.
+### `SqlServerActionLifecycleStore`
+
+`SqlServerActionLifecycleStore` implements `IActionLifecycleStore` in the `DotNetFence.AgentShield.SqlServer` namespace. It stores request identities, bindings, action states, approval information and execution outcomes in a SQL Server table. Unlike the in-memory store, these records remain in the database after the application process stops, so another configured instance can continue working with them. Approval expiry and execution leases use SQL Server's UTC clock, not the application server's clock.
+
+Create the database separately and obtain its connection string from your application's configuration. For example, with `connectionString` supplied by the host:
+
+```csharp
+using DotNetFence.AgentShield;
+using DotNetFence.AgentShield.SqlServer;
+
+var store = new SqlServerActionLifecycleStore(connectionString);
+await store.EnsureSchemaAsync(cancellationToken);
+
+var options = new AgentShieldOptions { RequestStatus = store };
+var shield = new AgentShield(options);
+```
+
+Register your tools and any required approval and payload-protection settings before calling the shield. The store does not encrypt pending payloads itself; provide an `IPayloadProtector` for sensitive data. The database account needs permission to connect and read and write the table; the account used for schema creation also needs permission to create the table and indexes.
+
+#### Constructor and schema setup
+
+- **`SqlServerActionLifecycleStore(string connectionString, SqlServerStoreOptions? options = null)`** configures the connection and table. It throws `ArgumentException` when the connection string is blank or the table name is invalid. It does not open a connection, test credentials, or create the database or table. Connection-string and SQL errors can therefore appear later when an operation connects.
+- **`EnsureSchemaAsync(CancellationToken cancellationToken)`** opens a connection and creates the configured table and its indexes when the table does not already exist. Call it during application setup, before using a new store. It is safe to call again for an existing table, but it does not inspect, repair, or migrate an existing schema or its indexes. It does not create the database. SQL, connection, timeout and cancellation errors propagate to the caller.
+
+The created indexes enforce uniqueness for each tenant, caller and idempotency key and for each non-null approval ID within a tenant; another index supports state and lease queries. Choose a table name that is dedicated to this store and manage database backups, access and retention as appropriate for the application.
+
+#### `SqlServerStoreOptions`
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| TableName | string | AgentShieldActions | Starts with a letter or underscore, followed by up to 100 letters, digits or underscores. |
-| CommandTimeout | TimeSpan | 30 seconds | How long one database command may run before it is stopped. |
+| `TableName` | `string` | `AgentShieldActions` | The table used by the store. Starts with an ASCII letter or underscore, followed by up to 100 ASCII letters, digits or underscores. A schema-qualified name is not accepted. |
+| `CommandTimeout` | `TimeSpan` | 30 seconds | Timeout in whole seconds for schema, lifecycle and query commands. The separate database-clock query used by list and purge operations uses the SQL client's default timeout. |
+| `ClockOffsetForTesting` | `Func<TimeSpan>?` | `null` | Test-only offset added to the database clock. Leave it null in production. |
+
+#### Lifecycle operations
+
+The method signatures and return types are listed under [`IActionLifecycleStore`](#iactionlifecyclestore). Most applications use the facade or engine rather than calling these methods directly. For direct store calls, `tenantId` scopes individual records; mutation methods use the expected revision and, where provided, the request binding to reject conflicting updates. State transitions are performed in SQL transactions using row locks and revision checks.
+
+| Method | SQL Server behavior |
+|---|---|
+| `RegisterAsync` | Creates a Registered record for a tenant, caller and idempotency key. A repeat with the same binding returns the existing record; a different binding returns a binding conflict. |
+| `GetAsync` | Retrieves an action by tenant and action ID, or returns NotFound. |
+| `FindByApprovalIdAsync` | Retrieves an action by tenant and approval ID, or returns NotFound. |
+| `MarkPendingApprovalAsync` | Changes a Registered action to PendingApproval, creates an approval ID, and stores the supplied payload and expiry based on the database clock. The approval lifetime must be positive. |
+| `ClaimExecutionAsync` | Changes a Registered action to Executing and records a non-empty claim ID and a positive lease duration. |
+| `ApproveAndClaimAsync` | For a matching, unexpired pending approval, records the approver and claims execution in one transaction. If approval has expired, changes the record to Expired instead. |
+| `DenyAsync` | Changes a Registered or PendingApproval action to Denied. |
+| `RejectApprovalAsync` | Changes a pending action with a matching approval ID to Rejected and records the approver. |
+| `ExpireApprovalAsync` | Changes a pending action to Expired only when its approval expiry has been reached according to the database clock. |
+| `FinalizeAsync` | For the matching execution claim, records the supplied Completed, Failed or OutcomeUnknown outcome. |
+| `AbandonExecutionAsync` | Changes an Executing action with an expired lease to OutcomeUnknown. It does not execute the action again. |
+| `ReconcileAsync` | Records a supplied resolution and resolver for an OutcomeUnknown action. |
+| `FindAbandonedExecutionsAsync` | Lists up to `maxCount` Executing records with expired leases across tenants, ordered by lease expiry. It does not change them. |
+| `FindPendingApprovalsAsync` | Lists up to `maxCount` unexpired pending approvals for one tenant, ordered by creation time. |
+| `PurgeTerminalAsync` | Deletes Completed, Failed, Denied, Rejected and Expired records whose last update is at least `olderThan` old, and returns the number deleted. OutcomeUnknown and nonterminal records are retained. Purging also removes the stored duplicate-protection record. |
+
+For SQL errors during transactional operations, the store returns `StorageFailure`: `SQL_ERROR` when the error occurs before commit, or `SQL_COMMIT_UNCERTAIN` with `IsOutcomeUncertain` set when commit may have taken effect. Read the record and determine its state rather than blindly retrying a claim. Cancellation may propagate; a caller must also treat cancellation after submission as potentially uncertain. List and purge methods can propagate provider errors. A lease expiring never authorizes an automatic re-execution and does not guarantee exactly-once external effects.
 
 
 ## Dependency-injection integration
