@@ -6,8 +6,6 @@ It complements DotNetFence.Guardrails and is independent of it.
 
 Product: https://dotnetfence.com/agentshield.aspx
 
-Demo, protected DLLs and docs: https://github.com/GF-Rails/DotNetFence.AgentShield (this repository does not contain the source code).
-
 Install the package with `dotnet add package DotNetFence.AgentShield`.
 
 ## Users and the tamper-evident audit log
