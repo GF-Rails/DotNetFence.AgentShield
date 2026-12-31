@@ -38,7 +38,7 @@ namespace Demo
                 Console.WriteLine("11. Recovery of abandoned executions (never run again)");
                 Console.WriteLine("12. Payload protection (encrypted pending arguments)");
                 Console.WriteLine("13. Dependency injection");
-                Console.WriteLine("14. SQL Server provider (needs a test database, optional)");
+                Console.WriteLine("14. SQL Server provider (needs a test database)");
                 Console.WriteLine("15. Async version for web servers (RunAsync)");
                 Console.WriteLine("16. Manage License");
                 Console.WriteLine("17. Exit");

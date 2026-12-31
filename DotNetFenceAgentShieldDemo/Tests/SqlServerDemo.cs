@@ -1,6 +1,7 @@
 ﻿// DotNetFence Components Copyright (c) 2026 All rights reserved.
 using DotNetFence.AgentShield;
 using DotNetFence.AgentShield.SqlServer;
+using Microsoft.Data.SqlClient;
 
 namespace Demo.Tests
 {
@@ -11,22 +12,14 @@ namespace Demo.Tests
         // Blocked examples come after: a retry, a waiting refund, a changed amount, a non-approver.
         public static async Task StartDemo()
         {
-            string? connectionString = Environment.GetEnvironmentVariable("AGENTSHIELD_DEMO_SQL");
-            if (string.IsNullOrWhiteSpace(connectionString))
-            {
-                Console.WriteLine("This demo needs a SQL Server test database. Every other demo works without one.");
-                Console.WriteLine("Example: Server=localhost;Database=TestDatabase;Integrated Security=true;TrustServerCertificate=true");
-                Console.Write("Connection string (press Enter to skip): ");
-                connectionString = Console.ReadLine()?.Trim();
-                if (string.IsNullOrEmpty(connectionString)) { Console.WriteLine("Skipped.\n"); return; }
-            }
+            // Before running: start SQL Server, create a test database, and point the connection string
+            // below to it with an account that can create tables and indexes. The demo creates its table,
+            // AgentShieldActions, but does not create the database.
+            string connectionString = "Server=localhost;Database=AgentShieldDemo;Integrated Security=true;TrustServerCertificate=true";
 
-            try { _ = new System.Data.Common.DbConnectionStringBuilder { ConnectionString = connectionString }; }
-            catch (ArgumentException)
-            {
-                Console.WriteLine("That is not a valid connection string (expected key=value pairs separated by semicolons). Skipped.\n");
-                return;
-            }
+            // Verify database exists for Demo
+            try { using var connection = new SqlConnection(connectionString + ";Connect Timeout=1"); connection.Open(); }
+            catch (SqlException ex) { Console.WriteLine($"Cannot connect to the database: {ex.Message}"); return; }
 
             Console.WriteLine("1. (approved) Create the tables. EnsureSchemaAsync creates the AgentShield tables if they do not exist. Run it once at startup.");
             // API: SqlServerActionLifecycleStore, SqlServerActionLifecycleStore.EnsureSchemaAsync
