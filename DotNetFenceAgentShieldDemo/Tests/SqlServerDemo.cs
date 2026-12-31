@@ -7,19 +7,20 @@ namespace Demo.Tests
 {
     public static class SqlServerDemo
     {
-        // This demo shows the same scenarios on SQL Server, so records survive a restart.
+        // This demo repeats the refund examples below using SQL Server instead of memory,
+        // so requests and results remain available if the application restarts.
         // Approved examples come first: tables, a stored refund, a restart approval and recovery.
         // Blocked examples come after: a retry, a waiting refund, a changed amount, a non-approver.
+        // Before running you need to create a test database: start SQL Server, create a test database,
+        // and point the connection string below to it with an account that can create tables and indexes.
+        // The demo will create the table, AgentShieldActions, but does not create the database.
         public static async Task StartDemo()
         {
-            // Before running: start SQL Server, create a test database, and point the connection string
-            // below to it with an account that can create tables and indexes. The demo creates its table,
-            // AgentShieldActions, but does not create the database.
             string connectionString = "Server=localhost;Database=AgentShieldDemo;Integrated Security=true;TrustServerCertificate=true";
 
-            // Verify database exists for Demo
+            // Verify database exists for the Demo
             try { using var connection = new SqlConnection(connectionString + ";Connect Timeout=1"); connection.Open(); }
-            catch (SqlException ex) { Console.WriteLine($"Cannot connect to the database: {ex.Message}"); return; }
+            catch (SqlException ex) { Console.WriteLine($"Database Required. Cannot connect to the database: {ex.Message}"); return; }
 
             Console.WriteLine("1. (approved) Create the tables. EnsureSchemaAsync creates the AgentShield tables if they do not exist. Run it once at startup.");
             // API: SqlServerActionLifecycleStore, SqlServerActionLifecycleStore.EnsureSchemaAsync
