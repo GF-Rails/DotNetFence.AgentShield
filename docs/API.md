@@ -507,7 +507,7 @@ Every method takes a CancellationToken. Tenant-scoped operations take a tenant i
 | ExecutionLeaseMargin | 1 minute added to the tool timeout |
 | RecommendedRetention | 30 days |
 
-DotNetFence Components Copyright (c) 2026 All rights reserved.
+DotNetFence Components Copyright (c) 2027 All rights reserved.
 
 ## AgentShieldEngine (advanced)
 > Most applications should use the AgentShield facade described at the end of this document (Tool, Rule, RunAsync). AgentShieldEngine below is the advanced, typed layer that the facade is built on. Use it when you need your own tool classes (ITool) or full control of the registry.

@@ -229,4 +229,4 @@ Good to know:
 ## Error codes
 (ASA010 is a rule answer; ASA011 and ASA012 mean a setup mistake, see shield.Check())
 
-Release version: 1.2.1
+Release version: 1.2.2

@@ -46,7 +46,7 @@ Duplicate protection lasts only as long as records are kept. `PurgeTerminalAsync
 ## Pending payloads
 The payload holds the validated arguments as versioned JSON. You supply the protection (IPayloadProtector) and tenant-scoped access. If protection or decoding fails, the action is not executed.
 
-DotNetFence Components Copyright (c) 2026 All rights reserved.
+DotNetFence Components Copyright (c) 2027 All rights reserved.
 
 ## Durable provider and recovery
 
